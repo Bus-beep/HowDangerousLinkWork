@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Message</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #36393f;
+            color: #dcddde;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .main {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #2f3136;
+            border-radius: 8px;
+            padding: 25px;
+        }
+        
+        h2 {
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .warning {
+            background: #faa61a;
+            color: #000;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            background: #40444b;
+            border: none;
+            border-radius: 3px;
+            color: #dcddde;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            height: 60px;
+            resize: none;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            background: #484c52;
+        }
+        
+        button {
+            background: #5865f2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #4752c4;
+        }
+        
+        button:disabled {
+            background: #4f545c;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 8px;
+            border-radius: 3px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .good { background: #3ba55c; color: white; }
+        .bad { background: #ed4245; color: white; }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <h2>Quick Send</h2>
+        
+        <div class="warning">
+            Warning: This sends directly to Discord. Don't share this page publicly.
+        </div>
+        
+        <form id="form">
+            <input type="text" id="text1" placeholder="First message">
+            <textarea id="text2" placeholder="Second message"></textarea>
+            <button type="submit">Send</button>
+        </form>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const webhookUrl = "https://discord.com/api/webhooks/1384061687102963732/hthspVH0KvgJdGIKpO6x7HHOWtRah9ykxdPpY79xLEeF7GzvgmXoDlqvgSwzJZCYaZCM";
+        
+        document.getElementById("form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            
+            const text1 = document.getElementById("text1").value;
+            const text2 = document.getElementById("text2").value;
+            const button = this.querySelector("button");
+            
+            if (!text1 && !text2) {
+                showStatus("Need at least one message", "bad");
+                return;
+            }
+            
+            button.disabled = true;
+            button.textContent = "Sending...";
+            
+            let message = "";
+            if (text1) message += text1 + "\n";
+            if (text2) message += text2;
+            
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        content: message
+                    })
+                });
+                
+                if (response.ok) {
+                    showStatus("Sent!", "good");
+                    this.reset();
+                } else {
+                    showStatus("Failed to send", "bad");
+                }
+            } catch (error) {
+                showStatus("Error: " + error.message, "bad");
+            }
+            
+            button.disabled = false;
+            button.textContent = "Send";
+        });
+        
+        function showStatus(text, type) {
+            const status = document.getElementById("status");
+            status.textContent = text;
+            status.className = "status " + type;
+            status.style.display = "block";
+            setTimeout(function() {
+                status.style.display = "none";
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
